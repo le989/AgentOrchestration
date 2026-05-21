@@ -32,6 +32,30 @@ class TestConfig:
         assert data["key1"] == "value1"
         assert data["key2"] == "value2"
 
+    @pytest.mark.parametrize(
+        ("env_value", "expected"),
+        [
+            ("true", True),
+            ("false", False),
+            (" True ", True),
+            ("FALSE", False),
+        ],
+    )
+    def test_env_override_parses_boolean_values(
+        self, monkeypatch, env_value, expected
+    ):
+        monkeypatch.setenv("AO_FEATURE_ENABLED", env_value)
+        config = Config()
+        assert config.get("feature.enabled") is expected
+
+    def test_env_override_keeps_non_boolean_values_as_strings(
+        self, monkeypatch
+    ):
+        expected_url = "https://api.example.com"
+        monkeypatch.setenv("AO_API_URL", expected_url)
+        config = Config()
+        assert config.get("api.url") == expected_url
+
 # 2019-02-01T18:58:35 update
 
 # 2019-07-31T13:45:15 update
